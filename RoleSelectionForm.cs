@@ -99,7 +99,7 @@ public class RoleSelectionForm : Form
 
         var adopterCard = CreatePortalCard(
             title: "Adopter Portal",
-            desc: "Browse rescued dogs & cats, check health notes, and submit adoption applications.",
+            desc: "Browse rescued dogs & cats, check health notes, and adoption applications.",
             cta: "Enter as Adopter  →",
             bg: CardBg,
             titleColor: DarkText,
@@ -191,11 +191,18 @@ public class RoleSelectionForm : Form
     }
 
     private void OpenAuth(string role)
-    {
-        UserSession.SelectedRole = role;
-        var auth = new AuthForm();
-        auth.FormClosed += (_, _) => Show();
-        auth.Show();
-        Hide();
-    }
+{
+    bool isAdmin = role.Contains("Admin", StringComparison.OrdinalIgnoreCase)
+                || role.Contains("Staff", StringComparison.OrdinalIgnoreCase);
+
+    UserSession.SelectedRole = isAdmin ? "Admin" : "Adopter";
+
+    Form auth = isAdmin
+        ? new PawHaven.UI.Admin.AdminLoginForm()
+        : new PawHaven.UI.Auth.AdopterLoginForm();
+
+    auth.FormClosed += (_, _) => Show();
+    auth.Show();
+    Hide();
+}
 }
