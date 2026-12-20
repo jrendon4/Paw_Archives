@@ -14,16 +14,20 @@ static class Program
            var roleEntry = new RoleEntryForm(new RoleEntryConfig());
 roleEntry.RoleSelected += (sender, roleKey) =>
 {
-    if (roleKey == "Adopter")
-    {
-        // Open your Adopter login form
-        new AuthForm().Show();
-    }
-    else if (roleKey == "AdminStaff")
-    {
-        // Open your Admin/Staff login form
-        new AuthForm().Show();
-    }
+if (roleKey == "Adopter")
+{
+    var adopterLogin = new PawHaven.UI.Auth.AdopterLoginForm();
+    adopterLogin.BackRequested += (s, e) => { adopterLogin.Close(); roleEntry.Show(); };
+    roleEntry.Hide();
+    adopterLogin.Show();
+}
+else if (roleKey == "AdminStaff")
+{
+    var adminLogin = new PawHaven.UI.Admin.AdminLoginForm();
+    adminLogin.FormClosed += (s, e) => roleEntry.Show();
+    roleEntry.Hide();
+    adminLogin.Show();
+}
 };
 Application.Run(roleEntry);
         }
