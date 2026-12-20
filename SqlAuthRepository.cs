@@ -1,4 +1,4 @@
-﻿using System.Security.Cryptography;
+using System.Security.Cryptography;
 using System.Text;
 using MySqlConnector;
 using PawHaven.Models;
@@ -101,6 +101,29 @@ public class SqlAuthRepository
         insertCmd.ExecuteNonQuery();
 
         return true;
+    }
+
+    public bool RegisterAdopter(
+        string firstName,
+        string lastName,
+        string email,
+        string contactNumber,
+        string address,
+        string password,
+        out string error)
+    {
+        var newUser = new User
+        {
+            FirstName = firstName,
+            LastName = lastName,
+            Email = email,
+            ContactNumber = contactNumber,
+            Address = address,
+            Password = password,
+            Role = "Adopter"
+        };
+
+        return RegisterAdopter(newUser, out error);
     }
 
     public User? Login(string email, string password, string expectedRole, out string error)
