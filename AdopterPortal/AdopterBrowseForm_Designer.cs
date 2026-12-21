@@ -305,6 +305,16 @@ namespace PawHaven.UI.AdopterPortal
                 AnimalStatus? statusFilter = _availableOnly ? AnimalStatus.Available : null;
                 var pets = _manager.SearchAnimals(txtSearch.Text, _speciesFilter, statusFilter);
 
+                if (_availableOnly)
+                {
+                    var pendingAnimalIds = GetAdoptionsForCurrentUser()
+                        .Where(t => t.Status != AdoptionStatus.Cancelled)
+                        .Select(t => t.AnimalId)
+                        .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+                    pets = pets.Where(p => !pendingAnimalIds.Contains(p.AnimalId)).ToList();
+                }
+
                 int rows = Math.Max(1, (int)Math.Ceiling(pets.Count / 3.0));
                 galleryFlow.Height = rows * 378 + 20;
 
