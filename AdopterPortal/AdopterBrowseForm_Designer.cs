@@ -41,6 +41,7 @@ namespace PawHaven.UI.AdopterPortal
             {
                 Dock = DockStyle.Top,
                 Height = 56,
+                Width = ClientSize.Width,
                 BackColor = Olive
             };
 
@@ -69,7 +70,7 @@ namespace PawHaven.UI.AdopterPortal
             {
                 Text = "Log out",
                 Size = new Size(106, 32),
-                Location = new Point(ClientSize.Width - 126, 12),
+                Location = new Point(_topBar.Width - 126, 12),
                 Anchor = AnchorStyles.Top | AnchorStyles.Right,
                 BackColor = Orange,
                 ForeColor = Color.White,
