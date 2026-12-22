@@ -21,6 +21,8 @@ public class RoleSelectionForm : Form
         MaximizeBox = false;
         BackColor = CreamBg;
         BuildUi();
+        DoubleBuffered = true;
+        PolkaDotBackground.Apply(this);
     }
 
     private void BuildUi()
@@ -44,15 +46,19 @@ public class RoleSelectionForm : Form
             BackColor = CardBg
         };
         centerCard.Paint += (_, e) =>
-            ControlPaint.DrawBorder(e.Graphics, centerCard.ClientRectangle, ColorTranslator.FromHtml("#E2D8C3"), ButtonBorderStyle.Solid);
+        {
+            e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
+            using var pen = new Pen(ColorTranslator.FromHtml("#F0B429"), 2f);
+            e.Graphics.DrawRectangle(pen, 1, 1, centerCard.Width - 2, centerCard.Height - 2);
+        };
 
         var lblBrand = new Label
         {
             Text = "PawHaven",
             Font = new Font("Segoe UI", 22, FontStyle.Bold),
             ForeColor = DarkText,
-            Size = new Size(680, 42),
-            Location = new Point(0, 26),
+            Size = new Size(672, 42),
+            Location = new Point(4, 26),
             TextAlign = ContentAlignment.MiddleCenter
         };
 
@@ -61,8 +67,8 @@ public class RoleSelectionForm : Form
             Text = "Where Every Paw Finds A Home",
             Font = new Font("Segoe UI", 10),
             ForeColor = Color.DimGray,
-            Size = new Size(680, 24),
-            Location = new Point(0, 68),
+            Size = new Size(672, 24),
+            Location = new Point(4, 68),
             TextAlign = ContentAlignment.MiddleCenter
         };
 
@@ -82,8 +88,8 @@ public class RoleSelectionForm : Form
             Text = "Welcome to PawHaven",
             Font = new Font("Segoe UI", 20, FontStyle.Bold),
             ForeColor = DarkText,
-            Size = new Size(680, 40),
-            Location = new Point(0, 140),
+            Size = new Size(672, 40),
+            Location = new Point(4, 140),
             TextAlign = ContentAlignment.MiddleCenter
         };
 
@@ -99,7 +105,7 @@ public class RoleSelectionForm : Form
 
         var adopterCard = CreatePortalCard(
             title: "Adopter Portal",
-            desc: "Browse rescued dogs & cats, check health notes, and adoption applications.",
+            desc: "Browse rescued dogs & cats, check health notes, and submit adoption applications.",
             cta: "Enter as Adopter  →",
             bg: CardBg,
             titleColor: DarkText,
@@ -191,18 +197,11 @@ public class RoleSelectionForm : Form
     }
 
     private void OpenAuth(string role)
-{
-    bool isAdmin = role.Contains("Admin", StringComparison.OrdinalIgnoreCase)
-                || role.Contains("Staff", StringComparison.OrdinalIgnoreCase);
-
-    UserSession.SelectedRole = isAdmin ? "Admin" : "Adopter";
-
-    Form auth = isAdmin
-        ? new PawHaven.UI.Admin.AdminLoginForm()
-        : new PawHaven.UI.Auth.AdopterLoginForm();
-
-    auth.FormClosed += (_, _) => Show();
-    auth.Show();
-    Hide();
-}
+    {
+        UserSession.SelectedRole = role;
+        var auth = new AuthForm();
+        auth.FormClosed += (_, _) => Show();
+        auth.Show();
+        Hide();
+    }
 }
